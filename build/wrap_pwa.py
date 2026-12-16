@@ -8,9 +8,13 @@
 만 하고, 화면·문항·스크립트는 그대로 둡니다.
 
 사용법:
-    python3 build/wrap_pwa.py <원본.html> [출력경로=index.html]
+    python3 build/wrap_pwa.py <원본.html> [출력경로=index.html] [--fix-resume]
+
+`--fix-resume` 는 원본의 버그 하나를 고칩니다. 진행 중인 세트는 localStorage에
+저장되는데 다시 읽을 때 sessionStorage를 읽어서, 새로고침·앱 재실행 뒤에는
+'이어서 풀기'가 사라집니다. 기본값은 원본 그대로(끄기)입니다.
 """
-import sys, pathlib
+import sys, pathlib, argparse
 
 HEAD_BLOCK = """<title>AI 과외쌤</title>
 <meta name="description" content="파생·증권·펀드 투자권유자문인력 문제 풀이 — 패스코드 모의고사·O/X">
@@ -38,8 +42,16 @@ PRIVACY_REPLACEMENTS = [
     ('안녕하세요, 나은님. ', '안녕하세요. '),
 ]
 
+# 선택 적용 버그 수정 (--fix-resume)
+OPTIONAL_FIXES = {
+    'resume': (
+        'function loadSess(id){ var s = sgjson(sessKey(id), null); return (s && s.exam === id) ? s : null; }',
+        'function loadSess(id){ var s = gjson(sessKey(id), null); return (s && s.exam === id) ? s : null; }',
+    ),
+}
 
-def wrap(src: pathlib.Path, out: pathlib.Path):
+
+def wrap(src: pathlib.Path, out: pathlib.Path, fixes=()):
     html = src.read_text(encoding='utf-8')
 
     assert html.count('<title>AI 과외쌤</title>') == 1, 'title anchor not unique'
@@ -58,13 +70,21 @@ def wrap(src: pathlib.Path, out: pathlib.Path):
         if bad in html:
             raise SystemExit(f'개인 식별 문자열이 남아 있습니다: {bad}')
 
+    for name in fixes:
+        old, new = OPTIONAL_FIXES[name]
+        assert html.count(old) == 1, f'fix anchor not found once: {name}'
+        html = html.replace(old, new, 1)
+
     out.write_text(html, encoding='utf-8')
     print(f'wrote {out} ({len(html):,} chars, {out.stat().st_size:,} bytes)')
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 2:
-        raise SystemExit(__doc__)
-    src = pathlib.Path(sys.argv[1])
-    out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else pathlib.Path('index.html')
-    wrap(src, out)
+    ap = argparse.ArgumentParser()
+    ap.add_argument('src')
+    ap.add_argument('out', nargs='?', default='index.html')
+    ap.add_argument('--fix-resume', action='store_true',
+                    help="새로고침·앱 재실행 뒤 '이어서 풀기'가 사라지는 원본 버그 수정")
+    a = ap.parse_args()
+    wrap(pathlib.Path(a.src), pathlib.Path(a.out),
+         fixes=('resume',) if a.fix_resume else ())
