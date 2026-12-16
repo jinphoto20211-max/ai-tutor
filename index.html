@@ -665,7 +665,9 @@ window.addEventListener('popstate', ev=>{
     $('#examList').innerHTML = '<div class="empty">문제 데이터를 불러오지 못했어요. 새로고침해 주세요.</div>';
   }
   if ('serviceWorker' in navigator){
-    window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+    const reg = ()=> navigator.serviceWorker.register('sw.js').catch(()=>{});
+    if (document.readyState === 'complete') reg();
+    else window.addEventListener('load', reg, {once:true});
   }
   document.addEventListener('gesturestart', e=>e.preventDefault());
 })();
