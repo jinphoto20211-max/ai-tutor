@@ -3300,7 +3300,7 @@ function bulkSetSource(examId, from, to){
    세션
    ============================================================ */
 function sessKey(id){ return "at_sess_" + id; }
-function loadSess(id){ var s = sgjson(sessKey(id), null); return (s && s.exam === id) ? s : null; }
+function loadSess(id){ var s = gjson(sessKey(id), null); return (s && s.exam === id) ? s : null; }
 function saveSess(){ if (st.sess) setjson(sessKey(st.sess.exam), st.sess); }
 function ensureSess(){
   var ex = currentExam(); if (!ex) return null;
