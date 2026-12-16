@@ -125,6 +125,12 @@
   .ch.wrong{border-color:var(--bad);background:var(--bad-soft)}
   .ch.wrong .mk{background:var(--bad);color:#fff}
   .ch[disabled]{opacity:1}
+  .choices.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ch.ox{justify-content:center;padding:20px 10px}
+  .ch.ox .mk{display:none}
+  .ch.ox .oxmk{font-family:Jua,sans-serif;font-size:34px;line-height:1;color:var(--sub)}
+  .ch.ox.right .oxmk{color:var(--accent)}
+  .ch.ox.wrong .oxmk{color:var(--bad)}
   .verdict{display:flex;align-items:center;gap:8px;margin-top:16px;font-weight:800;font-size:15px}
   .verdict.o{color:var(--accent)}
   .verdict.x{color:var(--bad)}
@@ -464,11 +470,13 @@ function renderQuestion(){
       if (ci === q.a) cls += ' right';
       else if (ci === chosen) cls += ' wrong';
     } else if (ci === chosen) cls += ' sel';
-    const mk = isOX ? (ci===0?'O':'X') : (marks[ci] || (ci+1));
+    if (isOX) return `<button class="${cls} ox" data-ch="${ci}" ${answered?'disabled':''}><span class="oxmk">${ci===0?'O':'X'}</span></button>`;
+    const mk = marks[ci] || (ci+1);
     return `<button class="${cls}" data-ch="${ci}" ${answered?'disabled':''}><span class="mk">${mk}</span><span>${esc(c)}</span></button>`;
   }).join('');
   const right = answered && chosen === q.a;
-  const verdict = answered ? `<div class="verdict ${right?'o':'x'}">${right?'✓ 정답이에요':'✕ 아쉬워요 — 정답은 '+(marks[q.a]||q.a+1)+'번'}</div>` : '';
+  const am = isOX ? (q.a===0?'O':'X') : (marks[q.a]||q.a+1);
+  const verdict = answered ? `<div class="verdict ${right?'o':'x'}">${right?'✓ 정답이에요':'✕ 아쉬워요 — 정답은 '+am+(isOX?'':'번')}</div>` : '';
   const expl = answered ? `<div class="expl">${rich(q.e)}${q.pt?`<div class="pt"><b>한 줄</b>${rich(q.pt)}</div>`:''}</div>` : '';
   $('#quizBody').innerHTML = `
     <div class="qcard">
@@ -477,7 +485,7 @@ function renderQuestion(){
         ${q.k?`<span class="topic">${esc(q.k)}</span>`:''}
       </div>
       <div class="qtext">${esc(q.q)}</div>
-      <div class="choices">${btns}</div>
+      <div class="choices${isOX?' ox':''}">${btns}</div>
       ${verdict}${expl}
       <div class="actions">
         ${answered
