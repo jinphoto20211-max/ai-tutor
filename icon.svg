@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AI 과외쌤">
-  <rect width="512" height="512" rx="112" fill="#12855c"/>
-  <rect x="82" y="82" width="348" height="348" rx="66" fill="#fffdf8"/>
-  <rect x="138" y="322" width="236" height="28" rx="14" fill="#ffe27a"/>
-  <circle cx="362" cy="134" r="18" fill="#12855c"/>
-  <text x="256" y="286" text-anchor="middle" font-family="'Jua','Apple SD Gothic Neo',sans-serif" font-size="236" fill="#12855c">과</text>
+  <rect width="512" height="512" rx="112" fill="#3F7CBF"/>
+  <g transform="translate(64,86) scale(16)" fill="none" stroke="#FFFFFF" stroke-width="1.32" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 8.5 12 4.5l9 4-9 4-9-4Z" fill="#FFFFFF"/>
+    <path d="M7 11v4.2c0 1.3 2.2 2.3 5 2.3s5-1 5-2.3V11"/>
+    <path d="M21 8.5V13"/>
+  </g>
 </svg>

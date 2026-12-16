@@ -1,5 +1,6 @@
-/* AI 과외쌤 service worker — 오프라인에서도 문제 풀기 */
-const VERSION = 'at-v1';
+/* AI 과외쌤 service worker — 비행기모드에서도 문제 풀기
+   index.html 한 파일에 문항이 다 들어 있어서 캐시할 것이 적습니다. */
+const VERSION = 'ai-tutor-v2';
 const SHELL = [
   './',
   './index.html',
@@ -7,11 +8,7 @@ const SHELL = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
-  './icon-maskable-512.png',
-  './data/index.json',
-  './data/deriv.json',
-  './data/sec.json',
-  './data/fund.json'
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -39,23 +36,25 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // 페이지 이동: 캐시 우선(오프라인), 없으면 네트워크
+  // 페이지 이동: 네트워크 우선(새 버전 바로 반영), 실패하면 캐시(오프라인)
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(VERSION);
-      const hit = await cache.match('./index.html');
-      if (hit) {
-        fetch(req).then(res => { if (res && res.ok) cache.put('./index.html', res.clone()); }).catch(() => {});
-        return hit;
-      }
-      try { return await fetch(req); } catch (e) {
-        return new Response('<h1>오프라인</h1>', {headers: {'Content-Type': 'text/html; charset=utf-8'}});
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) cache.put('./index.html', res.clone());
+        return res;
+      } catch (e) {
+        const hit = await cache.match('./index.html');
+        if (hit) return hit;
+        return new Response('<h1>오프라인</h1><p>한 번은 인터넷에 연결해서 열어 주세요.</p>',
+          {headers: {'Content-Type': 'text/html; charset=utf-8'}});
       }
     })());
     return;
   }
 
-  // 데이터·정적 파일: 캐시 우선, 백그라운드 갱신
+  // 그 밖의 정적 파일: 캐시 우선, 백그라운드 갱신
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
     const hit = await cache.match(req, {ignoreSearch: true});

@@ -1,0 +1,3 @@
+build/test-shots/
+*.pyc
+__pycache__/

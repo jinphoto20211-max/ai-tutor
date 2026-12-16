@@ -1,61 +1,52 @@
 # AI 과외쌤 (독립 PWA)
 
-투자권유자문인력(파생·증권·펀드) **패스코드 스캔본 → OCR 정제 문항**을 피클 앱 밖에서도 풀 수 있게 만든 정적 웹앱입니다.
-GitHub Pages에 올라가 있고, 홈 화면에 추가하면 **오프라인에서도** 열립니다.
+피클 미니앱 `AI 과외쌤`의 **원본 화면·문항을 그대로** GitHub Pages + PWA로 옮긴 것입니다.
+주소: **https://jinphoto20211-max.github.io/ai-tutor/**
 
-## 지금 들어 있는 문항
+## 들어 있는 것
 
-| 과목 | 문항 | 구성 |
-| --- | --- | --- |
-| 파생 (D-2026.12.20) | 898 | 모의고사 3회 200 · 응용 4지선다 99 · 특별부록 O/X 599 |
-| 증권 | 559 | 모의고사 4회 354 · 특별부록 O/X 205 |
-| 펀드 | 500 | 모의고사 4회 331 · 특별부록 O/X 169 |
-| **합계** | **1,957** | |
+| 과목 | 문항 | 구성 (패스코드) | 암기 카드 |
+| --- | --- | --- | --- |
+| 파생 (D-2026.12.20) | 931 | 모의고사 200 · 특별부록 O/X 599 · 응용 4지선다 100 · 기본 32 | 83장 |
+| 펀드 | 506 | 모의고사 331 · 특별부록 O/X 169 · 기본 6 | 6장 |
+| 증권 | 565 | 모의고사 354 · 특별부록 O/X 205 · 기본 6 | 6장 |
+| **합계** | **2,002** | 4지선다 1,024 · O/X 978 | **95장** |
 
-## 폴더 구조
+## 파일
 
-```
-index.html            앱 화면 (한 파일, 외부 리소스 없음)
-manifest.webmanifest  PWA 설정 (홈 화면 추가용)
-sw.js                 서비스 워커 (오프라인 캐시)
-icon*.png / icon.svg  앱 아이콘
-data/index.json       과목·세트 목록
-data/deriv.json       파생 문항 (질문·보기·정답·해설·주제)
-data/sec.json         증권 문항
-data/fund.json        펀드 문항
-build/build_data.py   OCR 정제본 JSON → data/*.json 생성기
-```
+| 파일 | 역할 |
+| --- | --- |
+| `index.html` | 앱 전체 (화면·문항·해설이 한 파일에 들어 있음, 외부 요청 0) |
+| `manifest.webmanifest` | PWA 설정 (홈 화면 추가·독립 실행) |
+| `sw.js` | 서비스 워커 (오프라인 캐시, `ai-tutor-v2`) |
+| `icon.svg` · `icon-192.png` · `icon-512.png` · `icon-maskable-512.png` · `apple-touch-icon.png` | 앱 아이콘 (파란 바탕 + 학사모) |
+| `build/wrap_pwa.py` | 원본 HTML → `index.html` 로 감싸는 스크립트 (PWA 메타·서비스 워커 등록 삽입) |
+| `build/test_local.py` · `build/test_quiz.py` · `build/stat_counts.py` | 로컬 검증 스크립트 (Playwright) |
 
-## 수정·추가하는 방법
+## 홈 화면에 추가 (설치)
 
-### 1) 화면·기능 고치기
-`index.html` 한 파일만 고치고 `git push` 하면 1분 뒤 사이트에 반영됩니다.
+- **안드로이드 크롬**: 주소를 열면 아래에 **앱 설치** 안내가 뜹니다. 안 뜨면 오른쪽 위 ⋮ → **홈 화면에 추가**.
+- 한 번 열어 두면 비행기모드에서도 열립니다(서비스 워커가 `index.html`을 캐시).
 
-```bash
-git clone https://github.com/jinphoto20211-max/ai-tutor.git
-cd ai-tutor
-# index.html 수정 후
-git commit -am "fix: 오답노트 정렬" && git push
-```
+## 고치는 방법
 
-### 2) 새 문제(OCR) 추가하기
-정제된 문항 JSON을 `build/build_data.py`의 `SPEC`에 파일로 추가하고:
-
-```bash
-python3 build/build_data.py      # data/*.json 재생성
-git commit -am "feat: 증권 모의고사 5회 추가" && git push
-```
-
-문항 JSON 형식(한 문항):
-
-```json
-{"id":"s-pc-m5-001","c":"sec","s":0,"t":"4","k":"주제","q":"문제","ch":["①","②","③","④"],"a":2,"e":"해설","pt":"한 줄 요약"}
-```
-
-`a`는 0부터 세는 정답 번호입니다. `t:"OX"`이고 `ch`가 `["O","X"]`이면 O/X 문항으로 표시됩니다.
-
-### 3) 저장 데이터
-오답·진도는 브라우저 `localStorage`(이 도메인)에만 저장됩니다. 기기를 바꾸면 자동으로 넘어가지 않습니다.
+1. **원본 피클 미니앱에서 고치기 (권장)**
+   - 피클 앱의 `AI 과외쌤` 미니앱(`992e0fed-7154-4bfc-806a-efe42adf33d2`)을 수정합니다. 그 미니앱은 지금도 12/20 시험 공부용으로 그대로 살아 있습니다.
+   - 수정된 HTML을 파일로 받아 아래처럼 다시 감쌉니다.
+     ```bash
+     git clone https://github.com/jinphoto20211-max/ai-tutor.git && cd ai-tutor
+     python3 build/wrap_pwa.py <받은-HTML> index.html
+     git commit -am "update: 원본 반영" && git push
+     ```
+2. **`index.html` 직접 고치기** — 문구·색·버튼처럼 작은 수정은 `index.html`만 고쳐 push하면 1분 뒤 반영됩니다.
+3. **문항(OCR) 추가** — 문항은 `index.html`의 `window.__DATA_QS.push([...])` 블록(대략 640~2,850행)에 들어 있습니다. 한 문항 형식:
+   ```json
+   {"id":"d-pc-ox-600","c":"deriv","s":3,"t":"OX","src":"passcode-ox","d":2,"calc":false,
+    "k":"주제","q":"문제","ch":["O","X"],"a":0,"e":"해설","pt":"한 줄 요약","easy":true}
+   ```
+   `c`는 시험(`deriv`·`fund`·`sec`), `s`는 과목 번호, `t`는 `"OX"` 또는 `"4"`, `a`는 0부터 세는 정답 번호입니다.
+4. **저장 데이터** — 오답·풀이 기록·테마·글자 크기는 브라우저 `localStorage`(`at_*` 키)에만 저장됩니다. 기기를 바꾸면 자동으로 넘어가지 않으니, 앱의 **기록 백업** 버튼으로 JSON을 받아 옮기세요.
 
 ## 개인정보
-문항·해설만 들어 있습니다. 이름·계정·연락처 등 개인 식별 정보는 없습니다.
+
+문항·해설만 들어 있습니다. 이름·전화·이메일·가족 이름 등 개인 식별 정보는 없습니다(원본 인사말의 이름 한 곳만 중립 문구로 바꿈).
