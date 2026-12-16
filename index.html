@@ -178,7 +178,7 @@
 <body>
 <header>
   <div class="wrap bar">
-    <div class="brand"><span class="dot"></span>AI 과외쌤</div>
+    <div class="brand" data-go="home" role="button" tabindex="0" style="cursor:pointer"><span class="dot"></span>AI 과외쌤</div>
     <div class="grow"></div>
     <span class="chip warm" id="dday" hidden></span>
     <button class="iconbtn" id="themeBtn" aria-label="테마 바꾸기">◐</button>
@@ -641,13 +641,13 @@ async function renderStats(){
 }
 
 /* ============ 라우팅 ============ */
-document.querySelectorAll('[data-go]').forEach(b=>{
-  b.onclick = ()=>{
-    const g = b.dataset.go;
-    if (g==='home'){ renderHome(); show('home'); }
-    else if (g==='notes') renderNotes();
-    else if (g==='stats') renderStats();
-  };
+document.addEventListener('click', ev=>{
+  const b = ev.target.closest('[data-go]');
+  if (!b) return;
+  const g = b.dataset.go;
+  if (g==='home'){ renderHome(); show('home'); }
+  else if (g==='notes') renderNotes();
+  else if (g==='stats') renderStats();
 });
 window.addEventListener('popstate', ev=>{
   const v = (ev.state && ev.state.view) || 'home';
