@@ -259,6 +259,8 @@ async function getExam(id){
 /* ============ 화면 유틸 ============ */
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 해설에 섞인 <b> 강조만 살리고 나머지 태그는 글자로 */
+const rich = s => esc(s).replace(/&lt;(\/?)b&gt;/gi, '<$1b>');
 function show(v){
   document.querySelectorAll('.view').forEach(el=>el.classList.remove('on'));
   $('#v-'+v).classList.add('on');
@@ -467,7 +469,7 @@ function renderQuestion(){
   }).join('');
   const right = answered && chosen === q.a;
   const verdict = answered ? `<div class="verdict ${right?'o':'x'}">${right?'✓ 정답이에요':'✕ 아쉬워요 — 정답은 '+(marks[q.a]||q.a+1)+'번'}</div>` : '';
-  const expl = answered ? `<div class="expl">${esc(q.e)}${q.pt?`<div class="pt"><b>한 줄</b>${esc(q.pt)}</div>`:''}</div>` : '';
+  const expl = answered ? `<div class="expl">${rich(q.e)}${q.pt?`<div class="pt"><b>한 줄</b>${rich(q.pt)}</div>`:''}</div>` : '';
   $('#quizBody').innerHTML = `
     <div class="qcard">
       <div class="qmeta">
@@ -532,7 +534,7 @@ function renderResult(){
     ${wrongList.length ? wrongList.map(k=>{
       const q = exam.questions[S.ids[k]];
       return `<div class="note"><div class="k">${esc(q.k||'')}</div><div class="q">${esc(q.q)}</div>
-        <div class="e"><b style="color:var(--accent)">정답</b> ${esc(q.ch[q.a])}\n${esc(q.e)}</div></div>`;
+        <div class="e"><b style="color:var(--accent)">정답</b> ${esc(q.ch[q.a])}\n${rich(q.e)}</div></div>`;
     }).join('') : `<div class="empty">전부 맞혔어요 🎉</div>`}
     <div class="actions" style="margin-top:16px"><button class="btn ghost" id="homeBtn2">홈으로</button></div>`;
   const home = ()=>{ LS.del('last'); renderHome(); show('home'); };
