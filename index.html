@@ -195,6 +195,10 @@
       <button class="qbtn" data-go="notes"><div class="t">📕 오답노트</div><div class="s" id="wrongCnt">틀린 문항 모아 보기</div></button>
       <button class="qbtn" data-go="stats"><div class="t">📊 학습 현황</div><div class="s" id="statCnt">푼 문항·정답률</div></button>
     </div>
+    <button class="qbtn" id="installBtn" hidden style="width:100%;margin-bottom:14px">
+      <div class="t">📲 홈 화면에 앱으로 설치</div>
+      <div class="s">인터넷 없이도 열려요</div>
+    </button>
     <footer>
       패스코드 스캔본에서 뽑은 문항 · 해설<br>오프라인에서도 열려요
     </footer>
@@ -607,7 +611,8 @@ async function renderStats(){
       if (isWrong(q.id)) wrong++;
     });
     const rate = solved ? Math.round(right/solved*100) : 0;
-    const cover = Math.round(solved / exam.questions.length * 100);
+    const cover = solved ? (solved / exam.questions.length * 100) : 0;
+    const coverTxt = (cover > 0 && cover < 1) ? cover.toFixed(1) : Math.round(cover);
     html += `<div class="note">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
         <div class="t" style="font-family:Jua,sans-serif;font-size:18px">${esc(e.name)}</div>
@@ -616,7 +621,7 @@ async function renderStats(){
       <div class="statrow"><span>푼 문항</span><b>${solved} / ${exam.questions.length}</b></div>
       <div class="statrow"><span>정답</span><b>${right}</b></div>
       <div class="statrow"><span>틀린 문항</span><b style="color:var(--bad)">${wrong}</b></div>
-      <div class="statrow"><span>진도</span><b>${cover}%</b></div>
+      <div class="statrow"><span>진도</span><b>${coverTxt}%</b></div>
     </div>`;
   }
   html += `<div class="actions" style="margin-top:18px"><button class="btn ghost" id="resetBtn">학습 기록 지우기</button></div>
@@ -669,6 +674,24 @@ window.addEventListener('popstate', ev=>{
     if (document.readyState === 'complete') reg();
     else window.addEventListener('load', reg, {once:true});
   }
+  // 홈 화면 설치 (안드로이드 크롬/엣지)
+  window.addEventListener('beforeinstallprompt', ev=>{
+    ev.preventDefault();
+    window.__install = ev;
+    const b = $('#installBtn');
+    if (b) b.hidden = false;
+  });
+  const ib = $('#installBtn');
+  if (ib) ib.onclick = async ()=>{
+    if (window.__install){
+      window.__install.prompt();
+      try{ await window.__install.userChoice; }catch(e){}
+      window.__install = null; ib.hidden = true;
+    } else {
+      toast('브라우저 메뉴 ⋮ → “앱 설치” 또는 “홈 화면에 추가”를 눌러 주세요');
+    }
+  };
+  if (window.matchMedia('(display-mode: standalone)').matches){ const b=$('#installBtn'); if (b) b.hidden = true; }
   document.addEventListener('gesturestart', e=>e.preventDefault());
 })();
 </script>
